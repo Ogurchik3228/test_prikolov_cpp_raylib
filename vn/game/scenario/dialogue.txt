@@ -1,0 +1,20 @@
+label _start:
+    "текст"
+    scene aldainbuilding
+    play sound kurlyk_zelenyi_slonik
+    call l3
+    jump l2
+label l3:
+    "текст ДВА"
+    play sound tadzhikistan
+    show winter_city
+    return
+label l2:
+    "ТЕКСТ ТРИ"
+    show aldainhall
+    "я сосал"
+    scene vr_room
+    "два раза"
+    scene zo0_mine3
+    "а может и три"
+    return
