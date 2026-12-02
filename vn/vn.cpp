@@ -33,20 +33,6 @@
 #elif defined(PLATFORM_WEB)
 #include <emscripten/emscripten.h>
 
-#elif defined(__APPLE__)
-#include <sys/sysctl.h>
-#include <unistd.h>
-#include <sys/utsname.h>
-#include <sys/socket.h>
-#include <arpa/inet.h>
-#include <netinet/in.h>
-#include <CoreGraphics/CGDisplay.h>
-#include <CoreFoundation/CoreFoundation.h>
-#include <sys/wait.h>
-#include <fcntl.h>
-#include <termios.h>
-#include <signal.h>
-
 #else
 #define Font X11_Font
 #include <X11/Xlib.h>
@@ -60,21 +46,24 @@
 • Клиент: socket() -> connect() -> send() / recv() -> close().
 */
 #include <sys/socket.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+#include <sys/wait.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
-#include <sys/wait.h>
 #include <fcntl.h>
 #include <termios.h>
+#include <sched.h> // TODO: реализовать защиту от запуска второй копии игры, чтобы при exec внутри консоли не возникало такой ситуации когда можно было запускать игру в нескольких окнах.
 #endif
 /*
-the #include below says about dependecies;
+the #include below says about dependecies
 */
 #define STBTT_STATIC
 #define STB_TRUETYPE_IMPLEMENTATION
 #define STBTT_assert(x) ((void)0)
 #define STBTT_ifloor(x) ((int)floor(x))
 #define STBTT_iceil(x) ((int)ceil(x))
-#include "stb_truetype.h"
+#include "stb_truetype.h" // #include <math.h>; #include <assert.h>
 #include "resources.hpp" // #include <cstring>; #include <cstddef>
 #include "raylib.h" // #include <stdarg.h>; #if (defined(__STDC__) && __STDC_VERSION__ >= 199901L) || (defined(_MSC_VER) && _MSC_VER >= 1800): #include <stdbool.h>
 #include "rlgl.h" // #include <math.h>; #include <string.h>; #include <stdlib.h>
@@ -82,8 +71,8 @@ the #include below says about dependecies;
 #include "imgui.h" // #include "imconfig.h"; #include <float.h>; #include <stdarg.h>; #include <stddef.h>; #include <string.h>; #include <assert.h>; #include "imgui_user.h"
 #include "rlImGui.h" // #include "raylib.h"; #include "extras/IconsFontAwesome6.h"
 #include "avif/avif.h" // #include <stddef.h>; #include <stdint.h>
-#include "zstd.h" // #include <stddef.h>; #include "zstd_errors.h"; #if defined(ZSTD_STATIC_LINKING_ONLY) && !defined(ZSTD_H_ZSTD_STATIC_LINKING_ONLY): #include <limits.h>
-//#include "avif/avif_cxx.h"
+//#include "zstd.h" // #include <stddef.h>; #include "zstd_errors.h"; #if defined(ZSTD_STATIC_LINKING_ONLY) && !defined(ZSTD_H_ZSTD_STATIC_LINKING_ONLY): #include <limits.h>
+//#include "avif/avif_cxx.h" 
 #include "json.hpp" //#include <algorithm>; #include <cstddef>; #include <functional>; #include <initializer_list>; #include <iosfwd>; #include <iterator>; #include <memory>; #include <string>; #include <vector>; #include <utility>; #include <array>; #include <tuple>; #include <forward_list>; #include <type_traits>; #include <map>; #include <iterator>; #include <unordered_map>; #include <utility>; #include <valarray>; #include <unordered_map>; #include <exception>; #include <stdexcept>; #include <cmath>; #include <cstdint>; #include <limits>; #include <version>; #include <cstdlib>; #include <cassert>; #include <compare>; #include <optional>; #include <filesystem>; #include <string_view>; #include <ranges>; #include <cstdio>; #include <bit>; #include <numeric>; #include <istream>; #include <initializer_list>; #include <clocale>; #include <cfloat>; #include <charconv>; #include <system_error>; #include <cerrno>; #include <set>; #include <ostream>; #include <ios>; #include <any>; #include <string_view>; #include <format>; 
 #include <webp/decode.h> // #include <stddef.h>; #include "webp/types.h"; #include <inttypes.h>;
 #include <cctype>
@@ -2011,7 +2000,7 @@ private:
         sigemptyset(&sa.sa_mask); // int sigemptyset(sigset_t *set); инициализирует набор сигналов (sigset_t) пустым значением, исключая из него абсолютно все сигналы. Вызов этой функции или sigfillset() обязателен перед любым дальнейшим использованием переменной типа sigset_t
         sa.sa_flags = 0;
         // int sigaction(int signum, const struct sigaction *act, struct sigaction *oldact); act (указатель на новую конфигурацию). Если этот параметр не равен NULL, система устанавливает новое действие для сигнала из переданной структуры. oldact (указатель на старую конфигурацию). Если параметр не равен NULL, сюда сохраняются предыдущие настройки обработчика для последующего восстановления.
-        sigaction(SIGINT, &sa, nullptr); // системный вызов POSIX в языке C, предназначенный для безопасной и гибкой настройки реакции процесса на получение конкретного сигнала
+        sigaction(SIGINT, &sa, nullptr);
     #endif
     }
     void update_cwd_display() {
