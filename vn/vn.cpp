@@ -1433,9 +1433,7 @@ private:
 public:
     ResourceManager(Config& cfg) : config(cfg), log(Log::getInstance()) {}
     ~ResourceManager() { shutdown_all(); }
-    static const ResourceInfo* find_resource(const char* path) {
-        return ::get_resource(path);
-    }
+    static const ResourceInfo* find_resource(const char* path) { return ::get_resource(path); }
     static int* supported_codepoints(const unsigned char* data, int max_cp, int* out_count) {
         stbtt_fontinfo info;
         int offset = stbtt_GetFontOffsetForIndex(data, 0);
@@ -2614,7 +2612,7 @@ int main() {
             return job->status;
         }
         if (name == "kill") {
-            int sig = DebugShell::SIG::TERM; // сигнал завершения
+            int sig = DebugShell::SIG::TERM;
             size_t i = 1;
             if (i < words.size() && words[i] == "-s") {
                 ++i;
@@ -2720,7 +2718,6 @@ int main() {
                 cmd += words[i];
             }
             if (cmd.empty()) return 0;
-            // Рекурсивное выполнение команды с ограничением глубины
             if (state.subshell_depth > 100) {
                 err = DebugShell::rawname + ": eval: recursion too deep\n";
                 return 1;
@@ -2787,7 +2784,6 @@ int main() {
                 err = DebugShell::rawname + ": trap: " + trap_err;
                 return 1;
             }
-            // Проверяем, существует ли уже ловушка для этого сигнала
             for (auto& t : traps) {
                 if (t.signal == sig) {
                     t.command = cmd;
@@ -2879,9 +2875,7 @@ int main() {
                 err = DebugShell::rawname + ": unalias: usage: unalias name\n";
                 return 1;
             }
-            for (size_t i = 1; i < words.size(); ++i) {
-                aliases.erase(words[i]);
-            }
+            for (size_t i = 1; i < words.size(); ++i) aliases.erase(words[i]);
             return 0;
         }
         if (name == "source" || name == ".") {
